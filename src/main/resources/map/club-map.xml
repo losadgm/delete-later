@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The default plan of the club. Every shape is in the units of the canvas,
+     the viewBox of the plan, so the overlay lies exactly on the drawing. -->
+<clubMap xmlns="urn:ips103:club-map:1" width="1600" height="1000">
+  <background src="club-map.svg"/>
+  <background src="club-map-dark.svg" theme="dark"/>
+  <facility code="gym">
+    <polygon points="80,80 600,80 600,400 150,400 80,330"/>
+    <label x="340" y="240"/>
+  </facility>
+  <facility code="swimming-pool">
+    <rect x="680" y="80" width="840" height="320"/>
+    <label x="1100" y="240"/>
+  </facility>
+  <facility code="padel-court">
+    <rect x="100" y="540" width="400" height="200"/>
+    <label x="300" y="640"/>
+  </facility>
+  <facility code="football-court">
+    <rect x="700" y="540" width="820" height="400"/>
+    <label x="1110" y="740"/>
+  </facility>
+</clubMap>

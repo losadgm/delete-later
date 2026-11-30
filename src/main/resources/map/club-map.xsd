@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The club map: a plan of the club (SVG or PNG) and, on top of it, the shape of
+  each facility. Every coordinate is in the units of the canvas, whose size the
+  root declares: the plan fills the canvas exactly, so a shape drawn on the plan
+  keeps its place at any size of the window.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:map="urn:ips103:club-map:1"
+           targetNamespace="urn:ips103:club-map:1"
+           elementFormDefault="qualified">
+
+  <xs:element name="clubMap">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="background" type="map:Background" minOccurs="1" maxOccurs="2"/>
+        <xs:element name="facility" type="map:Facility" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="width" type="xs:positiveInteger" use="required"/>
+      <xs:attribute name="height" type="xs:positiveInteger" use="required"/>
+    </xs:complexType>
+    <xs:unique name="oneShapePerFacility">
+      <xs:selector xpath="map:facility"/>
+      <xs:field xpath="@code"/>
+    </xs:unique>
+    <xs:unique name="oneBackgroundPerTheme">
+      <xs:selector xpath="map:background"/>
+      <xs:field xpath="@theme"/>
+    </xs:unique>
+  </xs:element>
+
+  <!-- The plan behind the shapes, relative to this file; .svg or .png. -->
+  <xs:complexType name="Background">
+    <xs:attribute name="src" type="map:Source" use="required"/>
+    <xs:attribute name="theme" type="map:Theme" default="light"/>
+  </xs:complexType>
+
+  <xs:simpleType name="Source">
+    <xs:restriction base="xs:anyURI">
+      <xs:pattern value=".+\.([sS][vV][gG]|[pP][nN][gG])"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="Theme">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="light"/>
+      <xs:enumeration value="dark"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- A facility: one or more shapes, joined, and where its label goes. -->
+  <xs:complexType name="Facility">
+    <xs:sequence>
+      <xs:choice minOccurs="1" maxOccurs="unbounded">
+        <xs:element name="polygon" type="map:Polygon"/>
+        <xs:element name="rect" type="map:Rect"/>
+      </xs:choice>
+      <xs:element name="label" type="map:Point"/>
+    </xs:sequence>
+    <xs:attribute name="code" type="map:Code" use="required"/>
+  </xs:complexType>
+
+  <!-- The code of the facility in the database, Facilities.code. -->
+  <xs:simpleType name="Code">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z][a-z0-9\-]{0,31}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Three or more x,y pairs apart by spaces, as the points of an SVG polygon. -->
+  <xs:complexType name="Polygon">
+    <xs:attribute name="points" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:pattern value="\s*-?\d+(\.\d+)?,-?\d+(\.\d+)?(\s+-?\d+(\.\d+)?,-?\d+(\.\d+)?){2,}\s*"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="Rect">
+    <xs:attribute name="x" type="xs:decimal" use="required"/>
+    <xs:attribute name="y" type="xs:decimal" use="required"/>
+    <xs:attribute name="width" type="map:Length" use="required"/>
+    <xs:attribute name="height" type="map:Length" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="Point">
+    <xs:attribute name="x" type="xs:decimal" use="required"/>
+    <xs:attribute name="y" type="xs:decimal" use="required"/>
+  </xs:complexType>
+
+  <xs:simpleType name="Length">
+    <xs:restriction base="xs:decimal">
+      <xs:minExclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

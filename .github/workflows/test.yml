@@ -1,0 +1,57 @@
+name: test-all
+on:
+  # Comentar las siguientes lineas para desactivar la ejecucion de este worflow tras un push/PR
+  push:
+    branches-ignore:
+      - "dependabot/**" #avoid duplicates: only run the PR, not the commit
+    tags-ignore:
+      - "v*" #avoids rerun existing commit on release
+  pull_request:
+    branches:
+      - "main"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    #avoids duplicate execution of pr from local repo, but allows pr from forked repos and dependabot
+    if: (github.event_name != 'pull_request' && ! github.event.pull_request.head.repo.fork) || (github.event_name == 'pull_request' && (github.event.pull_request.head.repo.fork || startsWith(github.head_ref, 'dependabot/')))
+    steps:
+      - name: Checkout GitHub repo
+        uses: actions/checkout@v7
+      - name: Select Java Version
+        uses: actions/setup-java@v6.1.0
+        with:
+          distribution: "temurin"
+          java-version: "17"
+          cache: "maven"
+
+      # Los tests de presentacion son unitarios: no abren ventanas ni necesitan
+      # display. El build corre en modo headless y sin Xvfb, que era lo que hacia
+      # falta cuando las pruebas abrian ventanas de Swing.
+      #
+      # Sin -Dmaven.test.failure.ignore: un test que falla tiene que romper el
+      # job. Con ese flag la construccion terminaba en verde con fallos dentro, y
+      # el informe de abajo era el unico que los mencionaba.
+      - name: Build and run all tests
+        run: mvn verify -U --no-transfer-progress
+
+      - name: Publish surefire test report
+        if: always()
+        uses: mikepenz/action-junit-report@v6.6.1
+        with:
+          check_name: test-report
+          report_paths: "target/*-reports/TEST-*.xml"
+          fail_on_failure: "true"
+
+      - if: always()
+        name: Publish html test reports to an artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-files
+          path: |
+            target/site/
+            target/surefire-reports/
+            target/reports/surefire.html
+
+      # No ejecuta sonar, esto ya ha sido realizado en samples-test-java

@@ -1,0 +1,17 @@
+target
+.sonar
+#sqlite databases
+*.db 
+
+.project
+.classpath
+.settings
+.backup
+
+#IDE specific files
+.vscode
+.codewhale
+.reasonix
+.github/copilot-instructions.md
+CLAUDE.md
+AGENTS.md
